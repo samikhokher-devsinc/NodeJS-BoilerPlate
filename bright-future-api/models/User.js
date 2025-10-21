@@ -50,10 +50,16 @@ userSchema.pre('save', function(next) {
   });
 });
 
-const User = mongoose.model("User", userSchema);
-
 userSchema.methods.comparePassword = function(candidatePassword) {
   return bcrypt.compare(candidatePassword, this.password);
 };
+
+userSchema.methods.toJSON = function() {
+  const obj = this.toObject();
+  delete obj.password;
+  return obj;
+};
+
+const User = mongoose.model("User", userSchema);
 
 module.exports = User;

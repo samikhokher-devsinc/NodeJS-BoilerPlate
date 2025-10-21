@@ -1,8 +1,24 @@
 const User = require("../models/User");
+const jwt = require("jsonwebtoken");
+
+const JWT_SECRET = process.env.JWT_SECRET || "change-me-in-production";
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
 
 exports.createUser = async (userData) => {
+  // Check duplicates
+  const existing = await User.findOne({ $or: [{ username: userData.username }, { email: userData.email }] });
+  if (existing) {
+    const field = existing.username === userData.username ? 'username' : 'email';
+    const err = new Error(`${field} already in use`);
+    err.status = 409;
+    throw err;
+  }
+
   const user = new User(userData);
-  return await user.save();
+  const saved = await user.save();
+  // Return the user object without password (toJSON handles it)
+  const token = jwt.sign({ id: saved._id, username: saved.username }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+  return { user: saved, token };
 };
 
 exports.getUsers = async () => {
@@ -16,4 +32,16 @@ exports.getUserById = async (id) => {
 exports.deleteUser = async (id) => {
   const result = await User.findByIdAndDelete(id);
   return result !== null;
+};
+
+exports.authenticateUser = async (usernameOrEmail, password) => {
+  // allow login via username or email
+  const user = await User.findOne({ $or: [{ username: usernameOrEmail }, { email: usernameOrEmail }] });
+  if (!user) return null;
+
+  const match = await user.comparePassword(password);
+  if (!match) return null;
+
+  const token = jwt.sign({ id: user._id, username: user.username }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+  return { user, token };
 };

@@ -7,8 +7,20 @@ exports.createUser = async (req, res, next) => {
   const { isValid, errors } = validationService.validateUser(req.body);
   if (!isValid) return responseService.error(res, errors.join(", "), 422);
   try {
-    const user = await userService.createUser(req.body);
-    return responseService.success(res, user, 201);
+    const { user, token } = await userService.createUser(req.body);
+    return responseService.success(res, { user, token }, 201);
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.loginUser = async (req, res, next) => {
+  const { usernameOrEmail, password } = req.body;
+  if (!usernameOrEmail || !password) return responseService.error(res, "usernameOrEmail and password required", 422);
+  try {
+    const result = await userService.authenticateUser(usernameOrEmail, password);
+    if (!result) return responseService.error(res, "Invalid credentials", 401);
+    return responseService.success(res, { user: result.user, token: result.token });
   } catch (err) {
     next(err);
   }
