@@ -1,8 +1,19 @@
 const Course = require("../models/Course");
+const entityCountService = require("./entityCountService");
 
 exports.createCourse = async (courseData) => {
   const course = new Course(courseData);
-  return await course.save();
+  const saved = await course.save();
+
+  if (saved.department) {
+    await entityCountService.increment('courses', 'department', saved.department, 1);
+  }
+  // increment instructor count on department if instructor provided
+  if (saved.instructor_id && saved.department) {
+    await entityCountService.increment('Instructors', 'department', saved.department, 1);
+  }
+
+  return saved;
 };
 
 exports.getCourses = async () => {
@@ -14,6 +25,14 @@ exports.getCourseById = async (id) => {
 };
 
 exports.deleteCourse = async (id) => {
-  const result = await Course.findByIdAndDelete(id);
-  return result !== null;
+  const removed = await Course.findByIdAndDelete(id);
+  if (removed) {
+    if (removed.department) {
+      await entityCountService.decrement('courses', 'department', removed.department, 1);
+    }
+    if (removed.instructor_id && removed.department) {
+      await entityCountService.decrement('Instructors', 'department', removed.department, 1);
+    }
+  }
+  return removed !== null;
 };
