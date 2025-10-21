@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
 
 const userSchema = new mongoose.Schema({
   username: {
@@ -33,12 +34,26 @@ const userSchema = new mongoose.Schema({
   },
 });
 
-// Method to update the updatedAt field
 userSchema.pre('save', function(next) {
   this.updatedAt = Date.now();
-  next();
+
+  if (!this.isModified('password')) return next();
+
+  const saltRounds = 10;
+  bcrypt.genSalt(saltRounds, (err, salt) => {
+    if (err) return next(err);
+    bcrypt.hash(this.password, salt, (err, hash) => {
+      if (err) return next(err);
+      this.password = hash;
+      next();
+    });
+  });
 });
 
 const User = mongoose.model("User", userSchema);
+
+userSchema.methods.comparePassword = function(candidatePassword) {
+  return bcrypt.compare(candidatePassword, this.password);
+};
 
 module.exports = User;
