@@ -8,9 +8,9 @@ exports.createCourse = async (courseData) => {
   if (saved.department) {
     await entityCountService.increment('courses', 'department', saved.department, 1);
   }
-  if (saved.instructor_id && saved.department) {
-    await entityCountService.increment('Instructors', 'department', saved.department, 1);
-  }
+  // if (saved.instructor_id && saved.department) {
+  //   await entityCountService.increment('Instructors', 'department', saved.department, 1);
+  // }
 
   return saved;
 };

@@ -16,13 +16,14 @@ exports.createUser = async (userData) => {
 
   const user = new User(userData);
   const saved = await user.save();
-  // If user is an instructor and linked to a department, increment department instructor count
   try {
     if (saved.role === 'instructor' && saved.department_id) {
       await entityCountService.increment('Instructors', 'department', saved.department_id, 1);
     }
+    else if (saved.role === 'student' && saved.department_id) {
+      await entityCountService.increment('Registered student', 'department', saved.department_id, 1);
+    }
   } catch (err) {
-    // non-fatal: log or ignore
     console.error('Failed to increment instructor count:', err.message || err);
   }
   const token = jwt.sign({ id: saved._id, username: saved.username }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });

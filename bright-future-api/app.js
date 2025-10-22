@@ -1,5 +1,7 @@
 const express = require("express");
 const bodyParser = require("body-parser");
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./swagger');
 const userRoutes = require("./routes/userRoutes");
 const scheduleRoutes = require("./routes/scheduleRoutes");
 const todoRoutes = require("./routes/todoRoutes");
@@ -10,11 +12,15 @@ const studentRoutes = require("./routes/studentRoutes");
 const courseRoutes = require("./routes/courseRoutes");
 const entityCountRoutes = require("./routes/entityCountRoutes");
 const mediaRoutes = require("./routes/mediaRoutes");
+const countRoutes = require("./routes/countRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(bodyParser.json());
+
+// Swagger UI
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/api/users", userRoutes);
 app.use("/api/schedules", scheduleRoutes);
@@ -26,6 +32,7 @@ app.use("/api/students", studentRoutes);
 app.use("/api/courses", courseRoutes);
 app.use("/api/entity-counts", entityCountRoutes);
 app.use("/api/media", mediaRoutes);
+app.use("/api/counts", countRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err.stack);

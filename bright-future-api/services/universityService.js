@@ -1,5 +1,4 @@
 const University = require("../models/University");
-const entityCountService = require("./entityCountService");
 
 exports.createUniversity = async (data) => {
   const university = new University(data);
