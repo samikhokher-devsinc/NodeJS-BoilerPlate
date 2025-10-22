@@ -5,7 +5,7 @@ const responseService = require("../services/responseService");
 
 exports.createUser = async (req, res, next) => {
   // const { isValid, errors } = validationService.validateUser(req.body);
-  if (!isValid) return responseService.error(res, errors.join(", "), 422);
+  // if (!isValid) return responseService.error(res, errors.join(", "), 422);
   try {
     const { user, token } = await userService.createUser(req.body);
     return responseService.success(res, { user, token }, 201);

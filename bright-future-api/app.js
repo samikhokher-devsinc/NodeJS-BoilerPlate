@@ -1,7 +1,9 @@
+require('dotenv').config();
 const express = require("express");
 const bodyParser = require("body-parser");
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./swagger');
+const connectDB = require('./config/database');
 const userRoutes = require("./routes/userRoutes");
 const scheduleRoutes = require("./routes/scheduleRoutes");
 const todoRoutes = require("./routes/todoRoutes");
@@ -16,6 +18,9 @@ const countRoutes = require("./routes/countRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Connect to MongoDB
+connectDB();
 
 app.use(bodyParser.json());
 
