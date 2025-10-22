@@ -20,7 +20,7 @@ exports.decrement = async (countType, entityType, entityId, by = 1) => {
   return await Count.findOneAndUpdate(filter, update, opts);
 };
 
-exports.itgetCountsForEntity = async (entityType, entityId) => {
+exports.getCountsForEntity = async (entityType, entityId) => {
   return await Count.find({ entity_type: entityType, entity_id: entityId });
 };
 

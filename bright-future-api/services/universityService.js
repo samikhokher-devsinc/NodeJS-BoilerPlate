@@ -13,12 +13,8 @@ exports.getUniversities = async () => {
 exports.getUniversityById = async (id) => {
   const uni = await University.findById(id);
   if (!uni) return null;
-  const counts = await entityCountService.getCountsForEntity('university', uni._id);
-  const countsMap = {};
-  counts.forEach(c => { countsMap[c.count_type] = c.value; });
-  const uniObj = uni.toObject();
-  uniObj.counts = countsMap;
-  return uniObj;
+    const countHelper = require('./countHelper');
+    return await countHelper.attachCounts(uni, 'university');
 };
 
 exports.updateUniversity = async (id, data) => {

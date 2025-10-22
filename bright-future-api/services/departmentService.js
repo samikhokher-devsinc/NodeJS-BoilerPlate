@@ -17,12 +17,8 @@ exports.getDepartments = async () => {
 exports.getDepartmentById = async (id) => {
   const dept = await Department.findById(id);
   if (!dept) return null;
-  const counts = await entityCountService.getCountsForEntity('department', dept._id);
-  const countsMap = {};
-  counts.forEach(c => { countsMap[c.count_type] = c.value; });
-  const deptObj = dept.toObject();
-  deptObj.counts = countsMap;
-  return deptObj;
+  const countHelper = require('./countHelper');
+  return await countHelper.attachCounts(dept, 'department');
 };
 
 exports.deleteDepartment = async (id) => {

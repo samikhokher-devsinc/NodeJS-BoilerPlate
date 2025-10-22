@@ -33,6 +33,7 @@ const studentSchema = new mongoose.Schema({
   enrollment_date: { type: Date },
   semester: { type: String },
   phone_number: { type: String },
+  purchased_courses: {type:String},
 });
 
 studentSchema.methods.getFullName = function() {
