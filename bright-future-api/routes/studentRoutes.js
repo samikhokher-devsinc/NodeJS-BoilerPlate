@@ -4,6 +4,7 @@ const studentController = require("../controllers/studentController");
 
 router.post("/", studentController.createStudent);
 router.get("/", studentController.getStudents);
+router.get("/recent-joins", studentController.getRecentJoinedStudents);
 router.get("/:id", studentController.getStudentById);
 router.delete("/:id", studentController.deleteStudent);
 

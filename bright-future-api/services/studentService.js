@@ -24,6 +24,16 @@ exports.getStudentById = async (id) => {
   return await Student.findById(id);
 };
 
+exports.getRecentJoinedStudents = async (limit = 10) => {
+  // sort by joining_date or enrollmentDate (fallback to createdAt)
+  const sortField = { joining_date: -1 };
+  return await Student.find()
+    .sort(sortField)
+    .limit(limit)
+    .populate({ path: 'university_id', select: 'name location establishedYear' })
+    .populate({ path: 'courses', select: 'title code mode' });
+};
+
 exports.updateStudent = async (id, studentData) => {
   return await Student.findByIdAndUpdate(id, studentData, { new: true });
 };
