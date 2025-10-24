@@ -40,8 +40,9 @@ app.use("/api/media", mediaRoutes);
 app.use("/api/counts", countRoutes);
 
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).send("Something broke!");
+  console.error(err.stack || err);
+  const status = err.status || 500;
+  res.status(status).json({ success: false, message: err.message || 'Internal Server Error' });
 });
 
 app.listen(PORT, () => {

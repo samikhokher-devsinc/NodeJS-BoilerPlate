@@ -26,8 +26,13 @@ exports.createUser = async (userData) => {
   } catch (err) {
     console.error('Failed to increment instructor count:', err.message || err);
   }
+  const userObj = saved.toObject ? saved.toObject() : JSON.parse(JSON.stringify(saved));
+  delete userObj.password;
+  delete userObj.__v;
+  userObj.id = userObj._id;
+
   const token = jwt.sign({ id: saved._id, username: saved.username }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
-  return { user: saved, token };
+  return { user: userObj, token };
 };
 
 exports.getUsers = async () => {
@@ -59,6 +64,12 @@ exports.authenticateUser = async (usernameOrEmail, password) => {
   const match = await user.comparePassword(password);
   if (!match) return null;
 
+  // sanitize user before returning
+  const userObj = user.toObject ? user.toObject() : JSON.parse(JSON.stringify(user));
+  delete userObj.password;
+  delete userObj.__v;
+  userObj.id = userObj._id;
+
   const token = jwt.sign({ id: user._id, username: user.username }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
-  return { user, token };
+  return { user: userObj, token };
 };
